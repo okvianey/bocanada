@@ -1,25 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
-
-export default function Cta() {
-  return (
-     <section className="bg-roseclay/20 py-20">
-        <div className="max-w-6xl mx-auto px-6 text-center">
-          <h2 className="font-title text-4xl text-softblack mb-4">
-            Endulza tu día
-          </h2>
-          <p className="text-softblack/70 max-w-lg mx-auto">
-            Haz tu pedido para entrega o recógelo en nuestra cocina. ¡Queremos
-            ser tu momento bonito del día!
-          </p>
-
-          <Link
-            href="/menu"
-            className="inline-block mt-8 bg-terracota text-white px-10 py-4 rounded-xl hover:bg-roseclay transition font-medium"
-          >
-            Hacer pedido
-          </Link>
-        </div>
-      </section>
-  );
+import {business} from "@/data/business";
+export default function Cta(){
+ return <><section className="order-section"><div className="shell"><h2>¿Cómo pedir?</h2><div className="steps"><div><strong>Elige tus antojos</strong><p>Explora el menú y selecciona la presentación.</p></div><div><strong>Arma tu pedido</strong><p>Selecciona entrega o recolección y la fecha que prefieres.</p></div><div><strong>Confirma por WhatsApp</strong><p>Consulta disponibilidad, precio final y anticipo antes de realizar el pago.</p></div></div><Link className="btn" href="/menu/">Hacer pedido →</Link></div></section><section className="shell faq"><h2>Antes de ordenar</h2><details><summary>¿Con cuánto tiempo de anticipación?</summary><p>Los cheesecakes y las galletas Edam requieren al menos 24 horas. Para los demás productos, pregunta por disponibilidad.</p></details><details><summary>¿Se solicita anticipo?</summary><p>El menú de maxi galletas, crookies, snacks y cheesecakes menciona un anticipo del 50%. Confirma las condiciones actuales por WhatsApp.</p></details><details><summary>¿Hay entrega a domicilio?</summary><p>Elige una colonia o solicita una cotización de envío. La fecha, costo y modalidad se confirman con Bocanada.</p></details><details><summary>¿Puedo pedir un tiramisú?</summary><p>El menú menciona tiramisús por encargo con mínimo 24 horas y anticipo del 50%. Consulta los tamaños, disponibilidad y precios directamente.</p></details><a className="text-link" href={business.instagram} target="_blank" rel="noopener noreferrer">Sigue a @bocanada_coatza →</a></section></>;
 }

@@ -1,64 +1,30 @@
 "use client";
-
+import { useState } from "react";
 import { useCart } from "@/context/CartContext";
-
-export default function ProductCard({ product }) {
-  const { addToCart, cart, updateQuantity } = useCart();
-  const existing = cart.find((item) => item.id === product.id);
-
-  return (
-    <div className="bg-white text-neutral-800 rounded-2xl shadow-md overflow-hidden border-almond hover:shadow-xl transition-shadow">
-      <img
-        src={product.image}
-        alt={product.name}
-        className="w-full h-56 object-cover"
-      />
-
-      <div className="p-4 flex flex-col gap-2">
-        <h3 className="text-lg font-semibold text-softblack">{product.name}</h3>
-        <p className="text-softblack text-sm leading-relaxed">{product.description}</p>
-
-        {product.disponibleHoy ? (
-          <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
-            Disponible hoy
-          </span>
-        ) : (
-          <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">
-            Entrega después de 24 hrs.
-          </span>
-        )}
-
-        <div className="flex items-center justify-between mt-2">
-          <span className="text-brand-brown font-bold text-xl">
-            ${product.price}
-          </span>
-
-          {existing ? (
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => updateQuantity(product.id, existing.qty - 1)}
-                className="w-8 h-8 grid place-content-center rounded-full bg-almond text-brown"
-              >
-                –
-              </button>
-              <span className="w-6 text-center">{existing.qty}</span>
-              <button
-                onClick={() => updateQuantity(product.id, existing.qty + 1)}
-                className="w-8 h-8 grid place-content-center rounded-full bg-brown text-white"
-              >
-                +
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => addToCart(product)}
-              className="px-4 py-2 rounded-xl bg-brown text-white hover:bg-brown/90 transition-all"
-            >
-              Agregar
-            </button>
-          )}
-        </div>
+import { makeItem,money,categories } from "@/data/products";
+import ProductPhoto from "./ProductPhoto";
+export default function ProductCard({product}) {
+  const [variant,setVariant] = useState(product.variants[0].id);
+  const [flavor,setFlavor] = useState(product.flavors?.[0] || "");
+  const [extra,setExtra] = useState(false);
+  const {cart,addToCart,updateQuantity}=useCart();
+  const item=makeItem(product,variant,flavor,extra);
+  const qty=cart.find(i=>i.id===item.id)?.qty || 0;
+  return <article className="product-card">
+    <ProductPhoto product={product}/>
+    <div className="product-content">
+      <p className="eyebrow">{categories.find(c=>c.id===product.category)?.name}</p>
+      <h3>{product.name}</h3>
+      <p className="description">{product.description}</p>
+      {product.seasonal && <p className="notice">Edición de temporada · consultar disponibilidad</p>}
+      {product.leadHours>0 && <p className="notice">Pedido con 24 h de anticipación</p>}
+      <div className="product-options">
+        {product.variants.length>1 && <label>Presentación<select value={variant} onChange={e=>setVariant(e.target.value)}>{product.variants.map(v=><option key={v.id} value={v.id}>{v.name} · {money(v.price)}</option>)}</select></label>}
+        {product.flavors && <label>Relleno<select value={flavor} onChange={e=>setFlavor(e.target.value)}>{product.flavors.map(f=><option key={f}>{f}</option>)}</select></label>}
+        {product.addOns && <label className="check-label"><input type="checkbox" checked={extra} onChange={e=>setExtra(e.target.checked)}/> Listón y tag (+{money(product.addOns[0].price)})</label>}
       </div>
+      <div className="product-bottom"><span className="price">{money(item.price)}<small> MXN</small></span>
+      {qty? <div className="stepper"><button aria-label={`Quitar uno de ${product.name}`} onClick={()=>updateQuantity(item.id,qty-1)}>−</button><span aria-live="polite">{qty}</span><button aria-label={`Agregar uno de ${product.name}`} onClick={()=>addToCart(item)}>+</button></div>:<button className="btn small" onClick={()=>addToCart(item)}>Agregar +</button>}</div>
     </div>
-  );
+  </article>;
 }
